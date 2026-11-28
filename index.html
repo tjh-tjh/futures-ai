@@ -5,170 +5,193 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080f1d">
-<title>期货智控 AI V2.0</title>
+<title>期货智控 AI V2.1</title>
 <style>
-:root{--bg:#080f1d;--panel:#111d30;--line:#263750;--text:#e8f0fc;--muted:#8da2bd;--blue:#3988ff;--green:#20c997;--red:#ff6575}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{padding:17px 20px;background:#0d1829;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font-size:21px;font-weight:800}
-.brand span{color:#53a0ff}
-.version{color:#8da2bd;font-size:12px;margin-top:5px}
-.status{border:1px solid #755d2d;color:#ffd47a;padding:7px 11px;border-radius:20px;font-size:12px}
-main{max-width:1400px;margin:auto;padding:18px}
-.notice{background:#302719;border:1px solid #755d2d;color:#ffdc9a;padding:13px;border-radius:10px;line-height:1.7;margin-bottom:16px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
-.muted{color:var(--muted);font-size:12px}
-.big{font-size:23px;font-weight:750;margin-top:9px}
-.section{margin-top:17px}
-h2{font-size:16px;margin:0 0 14px}
-.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px}
-input,select,button{background:#0b1627;color:var(--text);border:1px solid var(--line);padding:11px;border-radius:8px;font-size:14px}
-input{flex:1;min-width:150px}
-button{cursor:pointer}
-button.active{background:#174b89;border-color:#3988ff}
-button:hover{border-color:var(--blue)}
-.tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{color:var(--muted);font-size:12px;font-weight:500}
-td{font-size:13px}
-.empty{text-align:center;color:var(--muted);padding:22px}
-.tag{font-size:11px;border:1px solid #405570;padding:4px 7px;border-radius:5px;color:#b6c9e2}
-.modules{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.module{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px}
-.module b{display:block;margin-bottom:7px}
-.calc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.calc label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
-.calc input{width:100%}
-.result{color:#62b0ff;font-size:20px;font-weight:700;margin-top:12px}
-footer{text-align:center;color:#6f829c;padding:30px 10px;font-size:12px}
-@media(max-width:700px){
-main{padding:12px}
-.grid{grid-template-columns:repeat(2,1fr)}
-.modules{grid-template-columns:repeat(2,1fr)}
-.calc{grid-template-columns:1fr}
-header{padding:14px}
-.brand{font-size:19px}
-}
+body{margin:0;background:#080f1d;color:#e8eef8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:18px;background:#101b2e;border-bottom:1px solid #263750;position:sticky;top:0;z-index:5}
+.brand{font-size:22px;font-weight:800}.brand span{color:#53a0ff}
+.sub{font-size:12px;color:#8da2bd;margin-top:6px}
+main{max-width:1400px;margin:auto;padding:15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.card{background:#111d30;border:1px solid #263750;border-radius:12px;padding:13px;margin-bottom:12px}
+.num{font-size:23px;font-weight:800;color:#60a5fa}
+.muted{font-size:12px;color:#8da2bd}
+h2{font-size:16px;margin:5px 0 13px}
+.tabs{display:flex;gap:7px;overflow:auto;margin:15px 0}
+button{background:#172840;color:#dce8f8;border:1px solid #344963;border-radius:8px;padding:10px 13px;white-space:nowrap}
+button.active{background:#1762a5;border-color:#53a0ff}
+input,select{background:#0b1627;color:#e8eef8;border:1px solid #344963;border-radius:8px;padding:11px;min-width:0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar input{flex:1;min-width:150px}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:570px}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #263750;font-size:13px}
+th{color:#8da2bd;font-weight:500}
+.status{color:#fbbf24}.good{color:#34d399}
+.notice{padding:12px;background:#302719;border:1px solid #765b2d;border-radius:9px;font-size:12px;line-height:1.7;margin:12px 0}
+.modulegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.module{background:#111d30;border:1px solid #263750;border-radius:10px;padding:13px;font-size:13px}
+label{display:block;font-size:12px;color:#8da2bd;margin:10px 0 5px}
+input[type=number]{width:100%}
+.result{font-size:22px;color:#34d399;font-weight:800;margin-top:12px}
+footer{text-align:center;color:#64748b;font-size:11px;padding:25px}
+@media(min-width:700px){.modulegrid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}main{padding:10px}.brand{font-size:20px}}
 </style>
 </head>
 <body>
 <header>
- <div>
-  <div class="brand">期货智控 <span>AI</span></div>
-  <div class="version">V2.0 · 国内商品期货智能行情终端</div>
- </div>
- <div class="status">● 行情接口待接入</div>
+ <div class="brand">期货智控 <span>AI</span></div>
+ <div class="sub">V2.1 · 六大交易所 · 全市场期货监控终端</div>
 </header>
-
 <main>
-<div class="notice">
- <b>数据真实性提示</b><br>
- 当前为免费测试前端，尚未连接真实行情接口。价格、成交量和持仓量不会使用虚构数字填充。接入数据源后，将显示来源、更新时间及实时/延时状态。
-</div>
-
-<div class="grid">
- <div class="card"><div class="muted">监控交易所</div><div class="big">5 家</div><div class="muted">国内商品期货交易所</div></div>
- <div class="card"><div class="muted">行情状态</div><div class="big">待接入</div><div class="muted">等待合法数据源</div></div>
- <div class="card"><div class="muted">当前合约数据</div><div class="big" id="count">0</div><div class="muted">已载入行情记录</div></div>
- <div class="card"><div class="muted">系统模式</div><div class="big">模拟辅助</div><div class="muted">不自动下单</div></div>
-</div>
-
-<section class="section card">
- <h2>五大交易所 · 商品行情中心</h2>
- <div class="toolbar" id="filters">
-  <button class="active" data-ex="全部">全部</button>
-  <button data-ex="大商所">大商所</button>
-  <button data-ex="郑商所">郑商所</button>
-  <button data-ex="上期所">上期所</button>
-  <button data-ex="能源中心">能源中心</button>
-  <button data-ex="广期所">广期所</button>
+ <div class="stats">
+  <div class="card"><div class="muted">交易所</div><div class="num">6</div></div>
+  <div class="card"><div class="muted">期货品种目录</div><div class="num" id="total">0</div></div>
+  <div class="card"><div class="muted">真实行情接入</div><div class="num">0</div></div>
+  <div class="card"><div class="muted">当前行情状态</div><div class="num" style="font-size:17px;color:#fbbf24">待接入</div></div>
  </div>
- <div class="toolbar">
-  <input id="search" placeholder="搜索品种或合约代码，例如 CU、MA">
-  <select id="sort">
-   <option value="name">按品种排序</option>
-   <option value="exchange">按交易所排序</option>
-  </select>
- </div>
- <div class="tablewrap">
- <table>
-  <thead><tr><th>交易所</th><th>品种</th><th>合约</th><th>最新价</th><th>涨跌幅</th><th>成交量</th><th>持仓量</th><th>数据状态</th></tr></thead>
-  <tbody id="rows"><tr><td colspan="8" class="empty">暂无真实行情数据，请先接入行情数据源</td></tr></tbody>
- </table>
- </div>
- <p class="muted">数据来源：尚未连接 · 更新时间：暂无 · 当前没有可展示的真实行情</p>
-</section>
 
-<section class="section">
- <h2>智能分析中心</h2>
- <div class="modules">
-  <div class="module"><b>📈 多周期 K 线</b><span class="muted">60分钟趋势 / 15分钟突破回踩 / 5分钟入场确认</span></div>
-  <div class="module"><b>🧠 AI 多空分析</b><span class="muted">接入行情后分析趋势与关键价位</span></div>
-  <div class="module"><b>📊 龙虎榜监控</b><span class="muted">会员前20名多空持仓及增减仓</span></div>
-  <div class="module"><b>💰 资金流向</b><span class="muted">成交量、持仓变化与资金监控</span></div>
-  <div class="module"><b>🔎 全市场机会扫描</b><span class="muted">筛选趋势、突破及异常波动品种</span></div>
-  <div class="module"><b>🧪 历史策略回测</b><span class="muted">历史数据验证策略表现</span></div>
-  <div class="module"><b>🔗 跨品种套利</b><span class="muted">监控相关品种价差变化</span></div>
-  <div class="module"><b>🌍 全球经济日历</b><span class="muted">宏观数据与重要事件提醒</span></div>
-  <div class="module"><b>🛡️ 账户风险总监</b><span class="muted">风险预算、止损和仓位风险</span></div>
-  <div class="module"><b>🔔 异常行情预警</b><span class="muted">价格、成交量及持仓异动</span></div>
-  <div class="module"><b>📝 AI 交易复盘</b><span class="muted">记录交易计划与执行情况</span></div>
-  <div class="module"><b>📰 基本面情报</b><span class="muted">库存、供需、政策及产业消息</span></div>
+ <div class="notice">
+  <b>数据真实性提示：</b>当前版本是品种目录和分析终端界面，不代表已经接入实时行情。没有真实数据时不显示虚构价格、涨跌幅、成交量或持仓量。合约状态和主力合约必须以后端交易所数据核验。
  </div>
-</section>
 
-<section class="section card">
- <h2>智能仓位计算器</h2>
- <div class="calc">
-  <div><label>账户权益（元）</label><input id="capital" type="number" value="10000"></div>
-  <div><label>单笔风险比例（%）</label><input id="risk" type="number" value="0.5" step="0.1"></div>
-  <div><label>每手止损金额（元）</label><input id="loss" type="number" value="100"></div>
+ <div class="tabs" id="tabs">
+  <button class="active" data-ex="全部">全部市场</button>
+  <button data-ex="DCE">大商所</button>
+  <button data-ex="CZCE">郑商所</button>
+  <button data-ex="SHFE">上期所</button>
+  <button data-ex="INE">能源中心</button>
+  <button data-ex="GFEX">广期所</button>
+  <button data-ex="CFFEX">中金所</button>
  </div>
- <button style="margin-top:13px" onclick="calculate()">计算建议手数</button>
- <div class="result" id="result">建议手数：等待计算</div>
- <p class="muted">仅为风险预算计算，不代表交易建议。实际手数还需考虑合约乘数、保证金、手续费及流动性。</p>
-</section>
 
-<footer>
- 期货智控 AI V2.0 · 免费测试版<br>
- 仅供行情研究与模拟辅助，不构成投资建议，不提供自动交易
-</footer>
+ <section class="card">
+  <h2>全市场期货品种目录</h2>
+  <div class="toolbar">
+   <input id="search" placeholder="搜索品种名称或代码，例如：甲醇 MA">
+   <select id="type">
+    <option value="全部">全部类型</option>
+    <option value="商品期货">商品期货</option>
+    <option value="金融期货">金融期货</option>
+   </select>
+   <select id="sector">
+    <option value="全部">全部板块</option>
+    <option>农产品</option><option>能源化工</option>
+    <option>黑色建材</option><option>有色金属</option>
+    <option>贵金属</option><option>金融</option>
+   </select>
+  </div>
+  <div class="muted" id="count"></div>
+  <div class="tablewrap">
+   <table>
+    <thead><tr><th>交易所</th><th>品种</th><th>代码</th><th>类别</th><th>行情</th></tr></thead>
+    <tbody id="rows"></tbody>
+   </table>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>合约监控中心</h2>
+  <div class="muted">当前尚未接入交易所合约数据库。</div>
+  <div class="notice">
+   后续接入后显示：当前有效合约、到期月份、挂牌状态、暂停/退市状态、成交量、持仓量、主力合约识别。不会把已到期合约显示为可交易合约。
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>行情数据状态</h2>
+  <div class="tablewrap">
+   <table>
+    <thead><tr><th>数据项目</th><th>数据来源</th><th>更新时间</th><th>状态</th></tr></thead>
+    <tbody>
+     <tr><td>实时行情</td><td>尚未接入</td><td>—</td><td class="status">未接入</td></tr>
+     <tr><td>历史K线</td><td>尚未接入</td><td>—</td><td class="status">未接入</td></tr>
+     <tr><td>成交量与持仓</td><td>尚未接入</td><td>—</td><td class="status">未接入</td></tr>
+     <tr><td>会员持仓龙虎榜</td><td>尚未接入</td><td>—</td><td class="status">未接入</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>智能仓位计算器</h2>
+  <label>账户资金（元）</label><input id="capital" type="number" value="50000">
+  <label>单笔风险比例（%）</label><input id="risk" type="number" value="1" step="0.1">
+  <label>入场价格</label><input id="entry" type="number" placeholder="输入入场价格">
+  <label>止损价格</label><input id="stop" type="number" placeholder="输入止损价格">
+  <label>每手合约乘数</label><input id="mult" type="number" value="10">
+  <button onclick="calculate()">计算建议手数</button>
+  <div class="result" id="result">等待输入</div>
+  <div class="muted">仅为风险预算计算，不代表交易建议。实际下单还需考虑保证金、手续费、滑点和交易所规则。</div>
+ </section>
+
+ <section>
+  <h2>AI 智能功能中心</h2>
+  <div class="modulegrid">
+   <div class="module">📊 多周期K线分析<br><span class="muted">60分钟、15分钟、5分钟</span></div>
+   <div class="module">🧠 AI多空趋势分析</div>
+   <div class="module">📈 全市场机会扫描器</div>
+   <div class="module">🏆 龙虎榜前20持仓监控</div>
+   <div class="module">💰 资金流向监控</div>
+   <div class="module">⚖️ 跨品种套利监控</div>
+   <div class="module">🧪 历史策略回测</div>
+   <div class="module">🌍 全球经济日历</div>
+   <div class="module">🔔 异常行情预警</div>
+   <div class="module">🛡️ 账户风险总监</div>
+   <div class="module">📝 AI交易复盘教练</div>
+   <div class="module">📡 24小时智能监控</div>
+  </div>
+ </section>
+ <footer>期货智控 AI V2.1 · 行情数据以交易所及授权数据源为准</footer>
 </main>
 
 <script>
-const products=[
-["大商所","豆粕","M"],["大商所","豆油","Y"],["大商所","玉米","C"],["大商所","铁矿石","I"],["大商所","聚乙烯","L"],["大商所","棕榈油","P"],
-["郑商所","甲醇","MA"],["郑商所","玻璃","FG"],["郑商所","纯碱","SA"],["郑商所","棉花","CF"],["郑商所","白糖","SR"],["郑商所","菜粕","RM"],
-["上期所","铜","CU"],["上期所","铝","AL"],["上期所","黄金","AU"],["上期所","白银","AG"],["上期所","螺纹钢","RB"],["上期所","天然橡胶","RU"],
-["能源中心","原油","SC"],["能源中心","低硫燃料油","LU"],["广期所","工业硅","SI"],["广期所","碳酸锂","LC"]
+const raw = [
+["DCE","A","豆一","农产品"],["DCE","B","豆二","农产品"],["DCE","M","豆粕","农产品"],["DCE","Y","豆油","农产品"],["DCE","P","棕榈油","农产品"],["DCE","C","玉米","农产品"],["DCE","CS","玉米淀粉","农产品"],["DCE","JD","鸡蛋","农产品"],["DCE","LH","生猪","农产品"],["DCE","RR","粳米","农产品"],
+["DCE","I","铁矿石","黑色建材"],["DCE","J","焦炭","黑色建材"],["DCE","JM","焦煤","黑色建材"],["DCE","BB","胶合板","黑色建材"],["DCE","FB","纤维板","黑色建材"],["DCE","LG","原木","黑色建材"],
+["DCE","L","聚乙烯","能源化工"],["DCE","V","聚氯乙烯","能源化工"],["DCE","PP","聚丙烯","能源化工"],["DCE","EG","乙二醇","能源化工"],["DCE","EB","苯乙烯","能源化工"],["DCE","PG","液化石油气","能源化工"],["DCE","BZ","纯苯","能源化工"],["DCE","BR","丁二烯橡胶","能源化工"],
+["CZCE","CF","棉花","农产品"],["CZCE","CY","棉纱","农产品"],["CZCE","SR","白糖","农产品"],["CZCE","OI","菜籽油","农产品"],["CZCE","RM","菜籽粕","农产品"],["CZCE","RS","油菜籽","农产品"],["CZCE","AP","苹果","农产品"],["CZCE","CJ","红枣","农产品"],["CZCE","PK","花生","农产品"],
+["CZCE","TA","PTA","能源化工"],["CZCE","MA","甲醇","能源化工"],["CZCE","FG","玻璃","能源化工"],["CZCE","UR","尿素","能源化工"],["CZCE","SA","纯碱","能源化工"],["CZCE","PF","短纤","能源化工"],["CZCE","PX","对二甲苯","能源化工"],["CZCE","SH","烧碱","能源化工"],["CZCE","PR","瓶片","能源化工"],["CZCE","PL","丙烯","能源化工"],
+["CZCE","SF","硅铁","黑色建材"],["CZCE","SM","锰硅","黑色建材"],["CZCE","PM","普麦","农产品"],["CZCE","WH","强麦","农产品"],["CZCE","RI","早籼稻","农产品"],["CZCE","LR","晚籼稻","农产品"],["CZCE","JR","粳稻","农产品"],["CZCE","ZC","动力煤","能源化工"],
+["SHFE","CU","铜","有色金属"],["SHFE","AL","铝","有色金属"],["SHFE","ZN","锌","有色金属"],["SHFE","PB","铅","有色金属"],["SHFE","NI","镍","有色金属"],["SHFE","SN","锡","有色金属"],["SHFE","AO","氧化铝","有色金属"],["SHFE","SI","工业硅","有色金属"],
+["SHFE","AU","黄金","贵金属"],["SHFE","AG","白银","贵金属"],["SHFE","RB","螺纹钢","黑色建材"],["SHFE","WR","线材","黑色建材"],["SHFE","HC","热轧卷板","黑色建材"],["SHFE","SS","不锈钢","黑色建材"],["SHFE","FU","燃料油","能源化工"],["SHFE","BU","石油沥青","能源化工"],["SHFE","RU","天然橡胶","能源化工"],["SHFE","SP","纸浆","能源化工"],["SHFE","BR","丁二烯橡胶","能源化工"],["SHFE","AD","铸造铝合金","有色金属"],["SHFE","OP","胶版印刷纸","能源化工"],
+["INE","SC","原油","能源化工"],["INE","LU","低硫燃料油","能源化工"],["INE","NR","20号胶","能源化工"],["INE","BC","国际铜","有色金属"],["INE","EC","集运指数（欧线）","能源化工"],
+["GFEX","SI","工业硅","有色金属"],["GFEX","LC","碳酸锂","有色金属"],["GFEX","PS","多晶硅","有色金属"],["GFEX","PT","铂","贵金属"],["GFEX","PD","钯","贵金属"],["GFEX","LI","氢氧化锂","有色金属"],
+["CFFEX","IF","沪深300股指","金融","金融期货"],["CFFEX","IH","上证50股指","金融","金融期货"],["CFFEX","IC","中证500股指","金融","金融期货"],["CFFEX","IM","中证1000股指","金融","金融期货"],["CFFEX","TS","2年期国债","金融","金融期货"],["CFFEX","TF","5年期国债","金融","金融期货"],["CFFEX","T","10年期国债","金融","金融期货"],["CFFEX","TL","30年期国债","金融","金融期货"]
 ];
-let selected="全部";
+const names={DCE:"大商所",CZCE:"郑商所",SHFE:"上期所",INE:"能源中心",GFEX:"广期所",CFFEX:"中金所"};
+let exchange="全部";
+document.getElementById("total").textContent=raw.length;
 function render(){
  const q=document.getElementById("search").value.trim().toLowerCase();
- let list=products.filter(p=>(selected==="全部"||p[0]===selected)&&p.join(" ").toLowerCase().includes(q));
- if(document.getElementById("sort").value==="name")list.sort((a,b)=>a[1].localeCompare(b[1],"zh"));
- else list.sort((a,b)=>a[0].localeCompare(b[0],"zh"));
- document.getElementById("count").textContent="0";
- document.getElementById("rows").innerHTML=list.length?list.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]} 主力待确认</td><td>暂无数据</td><td>暂无数据</td><td>暂无数据</td><td>暂无数据</td><td><span class="tag">未接入</span></td></tr>`).join(""):'<tr><td colspan="8" class="empty">没有找到匹配品种</td></tr>';
+ const type=document.getElementById("type").value;
+ const sector=document.getElementById("sector").value;
+ const data=raw.filter(x=>(exchange==="全部"||x[0]===exchange)&&
+ (!q||(x[1]+x[2]).toLowerCase().includes(q))&&
+ (type==="全部"||(x[4]||"商品期货")===type)&&
+ (sector==="全部"||x[3]===sector));
+ document.getElementById("count").textContent="当前显示 "+data.length+" 个目录条目";
+ document.getElementById("rows").innerHTML=data.map(x=>`<tr>
+ <td>${names[x[0]]}</td><td><b>${x[2]}</b></td><td>${x[1]}</td>
+ <td>${x[4]||"商品期货"}</td><td class="status">暂无真实行情</td></tr>`).join("");
 }
-document.getElementById("filters").addEventListener("click",e=>{
- if(e.target.tagName!=="BUTTON")return;
- selected=e.target.dataset.ex;
- document.querySelectorAll("#filters button").forEach(b=>b.classList.toggle("active",b===e.target));
- render();
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");exchange=b.dataset.ex;render();
 });
-document.getElementById("search").addEventListener("input",render);
-document.getElementById("sort").addEventListener("change",render);
+["search","type","sector"].forEach(id=>document.getElementById(id).addEventListener("input",render));
 function calculate(){
- const c=Number(document.getElementById("capital").value);
- const r=Number(document.getElementById("risk").value);
- const l=Number(document.getElementById("loss").value);
- if(c<=0||r<=0||l<=0){document.getElementById("result").textContent="请填写大于0的数字";return}
- const n=Math.floor(c*r/100/l);
- document.getElementById("result").textContent="建议手数："+n+" 手（风险预算："+(c*r/100).toFixed(2)+" 元）";
+ const c=+document.getElementById("capital").value;
+ const r=+document.getElementById("risk").value/100;
+ const e=+document.getElementById("entry").value;
+ const s=+document.getElementById("stop").value;
+ const m=+document.getElementById("mult").value;
+ if(!c||!r||!e||!s||!m||e===s){document.getElementById("result").textContent="请填写有效数据";return}
+ const loss=c*r, per=Math.abs(e-s)*m;
+ const hands=Math.floor(loss/per);
+ document.getElementById("result").textContent=`建议手数：${hands} 手｜单手止损约 ${per.toFixed(2)} 元｜风险预算 ${loss.toFixed(2)} 元`;
 }
 render();
 </script>
