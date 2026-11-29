@@ -1,102 +1,180 @@
 
 import akshare as ak
+import pandas as pd
 import json
 import os
+import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-OUTPUT = "market.json"
 TZ = ZoneInfo("Asia/Shanghai")
 
-# 第一轮测试品种
-TEST_PRODUCTS = [
-    {"name": "甲醇", "code": "MA", "exchange": "CZCE"},
-    {"name": "黄金", "code": "AU", "exchange": "SHFE"},
-    {"name": "沪深300股指", "code": "IF", "exchange": "CFFEX"},
-]
+EXCHANGES = {
+    "dce": "大商所",
+    "czce": "郑商所",
+    "shfe": "上期所",
+    "ine": "上海国际能源交易中心",
+    "gfex": "广期所",
+    "cffex": "中金所",
+}
 
-def clean_value(value):
-    if value is None:
-        return None
+def clean(value):
     try:
-        if str(value).lower() in ("nan", "none", "nat", ""):
+        if pd.isna(value):
             return None
-        return value.item() if hasattr(value, "item") else value
-    except Exception:
+        if hasattr(value, "item"):
+            value = value.item()
+        if isinstance(value, (int, float, str, bool)):
+            return value
         return str(value)
+    except Exception:
+        return None
 
-def fetch_product(product):
-    try:
-        df = ak.futures_zh_realtime(symbol=product["name"])
-
-        if df is None or df.empty:
-            raise ValueError("接口没有返回数据")
-
-        records = []
-
-        for _, row in df.iterrows():
-            records.append({
-                "contract": str(row.get("symbol", "")),
-                "name": str(row.get("name", product["name"])),
-                "exchange": product["exchange"],
-                "product_code": product["code"],
-                "last_price": clean_value(row.get("trade")),
-                "open": clean_value(row.get("open")),
-                "high": clean_value(row.get("high")),
-                "low": clean_value(row.get("low")),
-                "bid": clean_value(row.get("bidprice1")),
-                "ask": clean_value(row.get("askprice1")),
-                "volume": clean_value(row.get("volume")),
-                "open_interest": clean_value(row.get("position")),
-                "quote_time": str(row.get("ticktime", "")),
-                "trade_date": str(row.get("tradedate", ""))
-            })
-
-        return {
-            "product": product,
-            "status": "success",
-            "records": records
-        }
-
-    except Exception as error:
-        return {
-            "product": product,
-            "status": "error",
-            "error": str(error),
-            "records": []
-        }
+def get_api(*names):
+    for name in names:
+        func = getattr(ak, name, None)
+        if callable(func):
+            return func
+    raise RuntimeError("AKShare接口不存在：" + "/".join(names))
 
 def main():
     now = datetime.now(TZ).isoformat(timespec="seconds")
+
     results = []
+    errors = []
+    product_count = 0
 
-    for product in TEST_PRODUCTS:
-        print("正在获取：", product["name"])
-        results.append(fetch_product(product))
+    # 获取新浪公开期货品种代码表
+    try:
+        mark_api = get_api("futures_symbol_mark")
+        mark_df = mark_api()
 
-    success_count = sum(
-        1 for item in results if item["status"] == "success"
+        if mark_df is None or mark_df.empty:
+            raise RuntimeError("品种代码表为空")
+
+        if "symbol" not in mark_df.columns:
+            raise RuntimeError(
+                "品种代码表没有symbol字段：" +
+                str(list(mark_df.columns))
+            )
+
+    except Exception as e:
+        raise RuntimeError("获取品种目录失败：" + str(e))
+
+    # 兼容不同版本的AKShare接口名称
+    realtime_api = get_api(
+        "futures_zh_realtime",
+        "futures_zh_realtime_sina"
     )
+
+    symbols = mark_df["symbol"].dropna().astype(str).unique()
+
+    print("发现品种数量：", len(symbols))
+
+    for symbol in symbols:
+        product_count += 1
+        print("正在采集：", symbol)
+
+        try:
+            df = realtime_api(symbol=symbol)
+
+            if df is None or df.empty:
+                errors.append({
+                    "product": symbol,
+                    "error": "没有返回行情"
+                })
+                continue
+
+            for _, row in df.iterrows():
+                exchange_code = str(
+                    row.get("exchange", "")
+                ).lower().strip()
+
+                if exchange_code not in EXCHANGES:
+                    continue
+
+                results.append({
+                    "product": symbol,
+                    "contract": clean(row.get("symbol")),
+                    "name": clean(row.get("name")),
+                    "exchange_code": exchange_code,
+                    "exchange": EXCHANGES[exchange_code],
+                    "last_price": clean(row.get("trade")),
+                    "open": clean(row.get("open")),
+                    "high": clean(row.get("high")),
+                    "low": clean(row.get("low")),
+                    "close": clean(row.get("close")),
+                    "settlement": clean(row.get("settlement")),
+                    "previous_settlement": clean(
+                        row.get("presettlement")
+                    ),
+                    "bid": clean(row.get("bidprice1")),
+                    "ask": clean(row.get("askprice1")),
+                    "bid_volume": clean(row.get("bidvol1")),
+                    "ask_volume": clean(row.get("askvol1")),
+                    "volume": clean(row.get("volume")),
+                    "open_interest": clean(row.get("position")),
+                    "quote_time": clean(row.get("ticktime")),
+                    "collected_at": now
+                })
+
+        except Exception as e:
+            errors.append({
+                "product": symbol,
+                "error": str(e)[:300]
+            })
+
+        # 降低连续请求频率，减轻公开接口压力
+        time.sleep(0.3)
+
+    exchange_summary = {}
+
+    for code, name in EXCHANGES.items():
+        exchange_summary[code] = {
+            "name": name,
+            "contract_count": sum(
+                1 for item in results
+                if item["exchange_code"] == code
+            )
+        }
 
     output = {
         "system": "期货智控 AI",
-        "version": "2.1",
+        "version": "2.2",
         "source": "AKShare / 新浪财经公开期货行情",
-        "data_type": "公开行情接口采集，非交易所直连",
+        "data_type": "公开行情测试，非交易所直连",
+        "realtime_guaranteed": False,
         "generated_at": now,
         "timezone": "Asia/Shanghai",
-        "success_count": success_count,
-        "total_products": len(TEST_PRODUCTS),
-        "products": results
+        "exchange_count": len(EXCHANGES),
+        "product_count": product_count,
+        "contract_count": len(results),
+        "error_count": len(errors),
+        "exchanges": exchange_summary,
+        "products": results,
+        "errors": errors
     }
 
     os.makedirs("data", exist_ok=True)
 
-    with open("data/market.json", "w", encoding="utf-8") as file:
-        json.dump(output, file, ensure_ascii=False, indent=2)
+    with open(
+        "data/market.json",
+        "w",
+        encoding="utf-8"
+    ) as file:
+        json.dump(
+            output,
+            file,
+            ensure_ascii=False,
+            indent=2,
+            allow_nan=False
+        )
 
-    print("行情采集完成：", success_count, "/", len(TEST_PRODUCTS))
-    print("数据保存位置：data/market.json")
+    print("行情采集结束")
+    print("品种数量：", product_count)
+    print("合约数量：", len(results))
+    print("异常数量：", len(errors))
+    print("数据文件：data/market.json")
 
 if __name__ == "__main__":
     main()
