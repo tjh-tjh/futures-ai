@@ -223,5 +223,87 @@ render();
 })();
 </script>
 
+<section id="all-futures" style="padding:16px;background:#101827;color:#fff;border-radius:12px;margin:16px;">
+  <h2>期货智控 AI · 六大交易所全品种行情</h2>
+  <div id="market-time">正在读取行情...</div>
+  <input id="market-search" placeholder="搜索品种或合约代码"
+    style="padding:12px;width:100%;margin:12px 0;box-sizing:border-box;">
+  <select id="market-exchange" style="padding:12px;width:100%;">
+    <option value="">全部交易所</option>
+    <option value="dce">大商所</option>
+    <option value="czce">郑商所</option>
+    <option value="shfe">上期所</option>
+    <option value="ine">能源中心</option>
+    <option value="gfex">广期所</option>
+    <option value="cffex">中金所</option>
+  </select>
+  <div id="market-count" style="margin:12px 0;">等待数据</div>
+  <div style="overflow:auto;max-height:650px;">
+    <table style="width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px;">
+      <thead>
+        <tr>
+          <th>交易所</th><th>品种</th><th>合约</th>
+          <th>最新价</th><th>开盘</th><th>最高</th>
+          <th>最低</th><th>成交量</th><th>持仓量</th>
+        </tr>
+      </thead>
+      <tbody id="market-rows"></tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+(async function(){
+  const $ = id => document.getElementById(id);
+  let records = [];
+
+  function render(){
+    const keyword = $("market-search").value.trim().toLowerCase();
+    const exchange = $("market-exchange").value;
+
+    const filtered = records.filter(r =>
+      (!exchange || r.exchange_code === exchange) &&
+      (!keyword || [
+        r.product,r.name,r.contract,r.exchange
+      ].join(" ").toLowerCase().includes(keyword))
+    );
+
+    $("market-count").textContent =
+      "显示 " + filtered.length + " / " + records.length + " 个合约";
+
+    $("market-rows").innerHTML = filtered.map(r => {
+      const safe = v => v == null ? "--" :
+        String(v).replace(/[&<>"']/g,c=>({
+          "&":"&amp;","<":"&lt;",">":"&gt;",
+          '"':"&quot;","'":"&#39;"
+        }[c]));
+      return "<tr>" + [
+        r.exchange,r.product,r.contract,r.last_price,
+        r.open,r.high,r.low,r.volume,r.open_interest
+      ].map(v => "<td style='padding:9px;border-bottom:1px solid #344054;'>"+
+        safe(v)+"</td>").join("") + "</tr>";
+    }).join("");
+  }
+
+  try {
+    const response = await fetch("./data/market.json?t="+Date.now());
+    if(!response.ok) throw new Error("数据文件读取失败");
+    const data = await response.json();
+
+    records = Array.isArray(data.products) ? data.products : [];
+
+    $("market-time").textContent =
+      "采集时间："+(data.generated_at || "未知")+
+      " | 来源："+(data.source || "未知");
+
+    render();
+    $("market-search").addEventListener("input",render);
+    $("market-exchange").addEventListener("change",render);
+  } catch(e) {
+    $("market-time").textContent = "行情加载失败："+e.message;
+  }
+})();
+</script>
+
 </body>
 </html>
