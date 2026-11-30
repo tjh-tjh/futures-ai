@@ -36,7 +36,41 @@ def get_api(*names):
         if callable(func):
             return func
     raise RuntimeError("AKShare接口不存在：" + "/".join(names))
+def identify_main_contract(products):
+    groups = {}
 
+    for item in products:
+        product = item.get("product")
+        if not product:
+            continue
+
+        if product not in groups:
+            groups[product] = []
+
+        groups[product].append(item)
+
+    main_contracts = {}
+
+    for product, contracts in groups.items():
+        valid = [
+            x for x in contracts
+            if x.get("last_price") is not None
+        ]
+
+        if not valid:
+            continue
+
+        valid.sort(
+            key=lambda x: (
+                float(x.get("volume") or 0),
+                float(x.get("open_interest") or 0)
+            ),
+            reverse=True
+        )
+
+        main_contracts[product] = valid[0].get("contract")
+
+    return main_contracts
 def main():
     now = datetime.now(TZ).isoformat(timespec="seconds")
 
@@ -126,7 +160,7 @@ def main():
 
         # 降低连续请求频率，减轻公开接口压力
         time.sleep(0.3)
-
+main_contracts = identify_main_contract(results)
     exchange_summary = {}
 
     for code, name in EXCHANGES.items():
@@ -152,7 +186,7 @@ def main():
         "error_count": len(errors),
         "exchanges": exchange_summary,
         "products": results,
-        "errors": errors
+        "errors": errors"main_contracts": main_contracts,
     }
 
     os.makedirs("data", exist_ok=True)
