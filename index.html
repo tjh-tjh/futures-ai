@@ -195,5 +195,33 @@ function calculate(){
 }
 render();
 </script>
+<script>
+(async function () {
+  const url = "./data/market.json";
+
+  try {
+    const response = await fetch(url + "?t=" + Date.now());
+    if (!response.ok) throw new Error("行情数据读取失败");
+
+    const data = await response.json();
+
+    window.FUTURES_MARKET_DATA = data;
+
+    console.log("期货智控AI行情数据已加载");
+    console.log("品种数量：", data.product_count);
+    console.log("合约数量：", data.contract_count);
+    console.log("行情数据：", data.products);
+
+    document.dispatchEvent(
+      new CustomEvent("futures-market-loaded", {
+        detail: data
+      })
+    );
+  } catch (error) {
+    console.error("行情加载失败：", error);
+  }
+})();
+</script>
+
 </body>
 </html>
