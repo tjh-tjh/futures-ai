@@ -108,7 +108,9 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:25px}
     <tbody>
      <tr><td>实时行情</td><td>尚未接入</td><td>—</td><td class="status">未接入</td></tr>
      <tr><td>历史K线</td><td>尚未接入</td><td>—</td><td class="status">未接入</td></tr>
-     <tr><td>成交量与持仓</td><td>尚未接入</td><td>—</td><td class="status">未接入</td></tr>
+<th>买一价</th><th>卖一价</th>
+<th>买一量</th><th>卖一量</th>
+<th>成交量</th><th>持仓量</th>
      <tr><td>会员持仓龙虎榜</td><td>尚未接入</td><td>—</td><td class="status">未接入</td></tr>
     </tbody>
    </table>
@@ -279,7 +281,9 @@ render();
         }[c]));
       return "<tr>" + [
         r.exchange,r.product,r.contract,r.last_price,
-        r.open,r.high,r.low,r.volume,r.open_interest
+      r.open,r.high,r.low,
+r.bid,r.ask,r.bid_volume,r.ask_volume,
+r.volume,r.open_interest
       ].map(v => "<td style='padding:9px;border-bottom:1px solid #344054;'>"+
         safe(v)+"</td>").join("") + "</tr>";
     }).join("");
